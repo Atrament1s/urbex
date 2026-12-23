@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DFW urbex field atlas</title>
+<meta name="claude:search" content="An interactive field guide and schematic map of 140+ abandoned and disused sites across North Texas, centered on Dallas-Fort Worth. Combines 41 individually researched, described sites with 100+ raw OpenStreetMap-tagged leads (clearly flagged, toggleable). Filter by type (industrial, military, hospitals, rail, ghost towns, retail, schools), sort by interest or ease of access, and search by name or city. Reads like a travel-guide dossier crossed with a topographic trail map.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f1ead9;
+    --bg-elevated:#fbf6ea;
+    --bg-sunken:#e7ddc5;
+    --text:#2a2219;
+    --text-muted:#6e6251;
+    --border:#d4c7a4;
+    --accent:#a9441c;
+    --accent-contrast:#fff8ef;
+    --good:#3c6f3f;
+    --good-bg:#dfead9;
+    --warn:#8a5e10;
+    --warn-bg:#f2e6c3;
+    --bad:#a1332a;
+    --bad-bg:#f3ddd6;
+    --neutral:#746a56;
+    --neutral-bg:#e3d9c0;
+    --map-land:#e9ddc0;
+    --map-dot:#8d8166;
+    --font-display:'Bebas Neue', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#17140f; --bg-elevated:#211c15; --bg-sunken:#13100c;
+      --text:#ece3d1; --text-muted:#a1927a; --border:#3b3324;
+      --accent:#e3824a; --accent-contrast:#1b140d;
+      --good:#82c086; --good-bg:#203320;
+      --warn:#e4bd5c; --warn-bg:#3b2e14;
+      --bad:#e18178; --bad-bg:#3c211d;
+      --neutral:#a89c86; --neutral-bg:#2c2922;
+      --map-land:#211c15; --map-dot:#8a7c60;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#17140f; --bg-elevated:#211c15; --bg-sunken:#13100c;
+    --text:#ece3d1; --text-muted:#a1927a; --border:#3b3324;
+    --accent:#e3824a; --accent-contrast:#1b140d;
+    --good:#82c086; --good-bg:#203320;
+    --warn:#e4bd5c; --warn-bg:#3b2e14;
+    --bad:#e18178; --bad-bg:#3c211d;
+    --neutral:#a89c86; --neutral-bg:#2c2922;
+    --map-land:#211c15; --map-dot:#8a7c60;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  body{font-family:var(--font-body);line-height:1.5;padding-bottom:48px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+  a{color:var(--accent);}
+
+  header.top{padding:40px 0 20px;border-bottom:1px solid var(--border);}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;}
+  h1{font-family:var(--font-display);font-weight:400;font-size:clamp(38px,6.5vw,64px);letter-spacing:.01em;margin:0 0 10px;text-wrap:balance;color:var(--text);}
+  .sub{font-size:16px;color:var(--text-muted);max-width:68ch;margin:0 0 20px;}
+
+  .callout{border:1px solid var(--border);background:var(--bg-elevated);border-left:4px solid var(--accent);border-radius:4px;padding:14px 16px;font-size:14px;color:var(--text);max-width:900px;margin-bottom:12px;}
+  .callout.warn{border-left-color:var(--warn);}
+  .callout.neutral{border-left-color:var(--neutral);}
+  .callout b{color:var(--accent);}
+  .callout p{margin:0 0 8px;}
+  .callout p:last-child{margin-bottom:0;}
+
+  section{padding:28px 0;border-bottom:1px solid var(--border);}
+  section:last-of-type{border-bottom:none;}
+  h2{font-family:var(--font-display);font-weight:400;font-size:26px;letter-spacing:.02em;margin:0 0 4px;}
+  h3.subhead{font-family:var(--font-display);font-weight:400;font-size:19px;letter-spacing:.02em;margin:22px 0 6px;color:var(--text);}
+  .section-note{font-size:13px;color:var(--text-muted);margin:0 0 16px;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin-bottom:6px;}
+  .controlGroup{display:flex;flex-direction:column;gap:8px;}
+  .controlGroup .label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;max-width:620px;}
+  .chip{position:relative;}
+  .chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0;}
+  .chip label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-muted);font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:999px;cursor:pointer;transition:all .12s ease;user-select:none;white-space:nowrap;}
+  .chip input:checked + label{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
+  .chip input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .segmented{display:inline-flex;border:1px solid var(--border);border-radius:999px;background:var(--bg-elevated);padding:3px;gap:2px;}
+  .segmented .opt{position:relative;}
+  .segmented .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0;}
+  .segmented .opt label{display:block;font-size:13px;font-weight:600;padding:7px 15px;border-radius:999px;cursor:pointer;color:var(--text-muted);}
+  .segmented .opt input:checked + label{background:var(--accent);color:var(--accent-contrast);}
+  .segmented .opt input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .searchBox{display:flex;flex-direction:column;gap:8px;}
+  .searchBox input{font-family:var(--font-body);font-size:14px;padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text);min-width:220px;}
+  .searchBox input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+
+  .osmToggleRow{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg-sunken);max-width:720px;}
+  .osmToggleRow input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+  .osmToggleRow label{font-size:13.5px;cursor:pointer;}
+  .osmToggleRow .tag{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:var(--neutral-bg);color:var(--neutral);border-radius:4px;padding:2px 6px;margin-right:6px;}
+
+  .countLine{font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);margin-top:14px;}
+
+  .mapShell{border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated);padding:14px;}
+  svg#map{width:100%;height:auto;display:block;border-radius:4px;}
+  .mapLegend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12.5px;color:var(--text-muted);}
+  .mapLegend .item{display:flex;align-items:center;gap:6px;}
+  .mapLegend .swatch{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid rgba(0,0,0,.25);}
+  .siteDot{cursor:pointer;}
+  .siteDot circle.halo{stroke:var(--bg-elevated);stroke-width:1.5;}
+  .siteDot.dim{opacity:.12;}
+  .siteDot.focus circle.halo{stroke:var(--text);stroke-width:2.5;}
+  .osmDot circle{fill:var(--neutral);opacity:.7;}
+  .osmDot.dim{opacity:.05;}
+  .osmDot.focus circle{stroke:var(--text);stroke-width:1.5;opacity:1;}
+  .cityDot circle{fill:var(--map-dot);}
+  .cityDot text{font-family:var(--font-mono);font-size:9.5px;fill:var(--text-muted);}
+
+  .cardGrid{display:flex;flex-direction:column;gap:14px;}
+  .card{border:1px solid var(--border);background:var(--bg-elevated);border-radius:8px;padding:18px 20px;scroll-margin-top:16px;transition:box-shadow .15s ease, border-color .15s ease;}
+  .card.focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);}
+  .cardTop{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;justify-content:space-between;}
+  .cardTitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .rank{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);min-width:22px;}
+  .name{font-family:var(--font-display);font-size:23px;letter-spacing:.01em;margin:0;}
+  .locality{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);}
+  .scores{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .scoreBadge{display:flex;flex-direction:column;align-items:center;font-family:var(--font-mono);min-width:60px;padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg-sunken);}
+  .scoreBadge .n{font-size:16px;font-weight:600;line-height:1.1;}
+  .scoreBadge .k{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);}
+  .diffBadge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;font-family:var(--font-mono);white-space:nowrap;}
+  .diff-easy{background:var(--good-bg);color:var(--good);}
+  .diff-moderate{background:var(--warn-bg);color:var(--warn);}
+  .diff-hard{background:var(--bad-bg);color:var(--bad);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;}
+  .tag{font-size:10.5px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:3px 7px;}
+  .block{margin-top:12px;}
+  .blockLabel{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:4px;}
+  .blockText{font-size:14px;}
+  .ask{font-size:12.5px;color:var(--text-muted);margin-top:10px;font-style:italic;}
+  .confidenceFlag{margin-top:12px;font-size:12.5px;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:9px 12px;}
+
+  .osmList{display:flex;flex-direction:column;gap:1px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--border);}
+  .osmRow{background:var(--bg-elevated);padding:10px 14px;display:grid;grid-template-columns:minmax(160px,1.6fr) minmax(110px,.8fr) minmax(130px,.9fr) 2fr;gap:12px;font-size:12.5px;align-items:start;scroll-margin-top:16px;}
+  .osmRow.focus{background:var(--bg-sunken);box-shadow:inset 3px 0 0 var(--accent);}
+  .osmRow .oName{font-weight:600;}
+  .osmRow .oCity{font-family:var(--font-mono);color:var(--text-muted);}
+  .osmRow .oTags{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);}
+  .osmRow .oNote{color:var(--text-muted);}
+  .osmRow .oTagChips{display:flex;flex-wrap:wrap;gap:4px;}
+  .osmHead{display:grid;grid-template-columns:minmax(160px,1.6fr) minmax(110px,.8fr) minmax(130px,.9fr) 2fr;gap:12px;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:0 14px 8px;}
+  @media (max-width:760px){
+    .osmRow, .osmHead{grid-template-columns:1fr;}
+    .osmHead{display:none;}
+    .osmRow{gap:4px;}
+  }
+
+  footer{padding-top:28px;font-size:12.5px;color:var(--text-muted);}
+  footer h3{font-family:var(--font-display);font-weight:400;font-size:18px;color:var(--text);margin:0 0 8px;letter-spacing:.02em;}
+  footer ul{margin:4px 0 16px;padding-left:18px;}
+  footer li{margin-bottom:4px;}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px;}
+    .cardTop{flex-direction:column;}
+    .scores{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Field notes &middot; North Texas / DFW</p>
+    <h1>DFW Urbex Field Atlas</h1>
+    <p class="sub">140+ abandoned and disused sites across the Dallas-Fort Worth region and its day-trip ring, picked and tagged for being genuinely interesting to look through rather than famous. Filter by type, search by name or city, sort by interest vs. ease of access, and click a marker to jump to its entry.</p>
+    <div class="callout warn">
+      <p><b>Before you go anywhere on this list:</b> almost everything here is privately owned, city-owned, or federal land, and entering it without permission is trespassing under Texas law &mdash; several sites are also structurally unsound, contaminated, or mid-demolition. Go with someone, tell a third person where you'll be, skip anything that looks actively occupied or newly fenced, and treat "who to ask" as the first move, not a formality.</p>
+      <p>Status on sites like these changes fast &mdash; fences go up, demolition starts, buyers close. The researched entries reflect public reporting as of <b>December 2026</b>; verify locally before planning a visit.</p>
+    </div>
+    <div class="callout neutral">
+      <p><b>Two tiers of data here.</b> 41 sites below are individually researched by me, with history, access notes, and confidence flags. Past that, hand-verifying each additional site hits steeply diminishing returns, so the rest of the count comes from <b>OpenStreetMap / Overpass API</b> tags (<code>abandoned=yes</code>, <code>disused=*</code>, <code>ruins=yes</code>, <code>building=ruins</code>, etc.) across the same region &mdash; lightly deduplicated, but otherwise <b>not individually verified</b>. That tier is clearly marked, in its own section, and fully toggleable.</p>
+    </div>
+  </header>
+
+  <section id="controls-section">
+    <h2>Filter, search &amp; sort</h2>
+    <p class="section-note">Categories are multi-select and apply to both tiers below. Sorting only affects the researched list (OSM leads have no interest/difficulty score to sort by).</p>
+    <div class="controls">
+      <div class="controlGroup">
+        <span class="label">Site type</span>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="controlGroup">
+        <span class="label">Sort researched list by</span>
+        <div class="segmented" id="sortControl">
+          <div class="opt">
+            <input type="radio" name="sortmode" id="sort-interest" value="interest" checked>
+            <label for="sort-interest">Most interesting</label>
+          </div>
+          <div class="opt">
+            <input type="radio" name="sortmode" id="sort-difficulty" value="difficulty">
+            <label for="sort-difficulty">Easiest access</label>
+          </div>
+        </div>
+      </div>
+      <div class="controlGroup searchBox">
+        <span class="label">Search name / city</span>
+        <input type="text" id="searchInput" placeholder="e.g. Mineral Wells, hospital, drive-in...">
+      </div>
+    </div>
+    <div class="osmToggleRow">
+      <input type="checkbox" id="osmToggle" checked>
+      <label for="osmToggle"><span class="tag">OSM</span>Show OpenStreetMap/Overpass auto-sourced leads (unverified, not individually researched)</label>
+    </div>
+    <p class="countLine" id="countLine"></p>
+  </section>
+
+  <section id="map-section">
+    <h2>Site map</h2>
+    <p class="section-note">Schematic, not a navigation map &mdash; city dots are approximate anchors for orientation only. Site positions are plotted from each site's best-known public coordinates and nudged apart where several sit close together. Dot color is access difficulty, not interest; OSM leads (grey) carry no difficulty score.</p>
+    <div class="mapShell">
+      <svg id="map" viewBox="0 0 1000 766" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic map of North Texas with site markers"></svg>
+      <div class="mapLegend">
+        <span class="item"><span class="swatch" style="background:var(--good)"></span> Easy / lawful to view</span>
+        <span class="item"><span class="swatch" style="background:var(--warn)"></span> Moderate &mdash; fenced, patrolled, or hazardous</span>
+        <span class="item"><span class="swatch" style="background:var(--bad)"></span> Hard &mdash; heavily secured, private, or dangerous</span>
+        <span class="item"><span class="swatch" style="background:var(--neutral)"></span> OSM lead (unscored)</span>
+        <span class="item"><span class="swatch" style="background:var(--map-dot)"></span> Reference city</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="list-section">
+    <h2>Researched sites</h2>
+    <p class="section-note" id="sortExplain"></p>
+    <div class="cardGrid" id="cardGrid"></div>
+  </section>
+
+  <section id="osm-section">
+    <h2>OpenStreetMap / Overpass leads</h2>
+    <p class="section-note">Pulled via the Overpass API from OSM's <code>abandoned</code>/<code>disused</code>/<code>ruins</code> tag family across the same region, then deduplicated (many disused rail lines and multi-building complexes were collapsed into one entry each). <b>Not individually fact-checked</b> &mdash; treat each as a lead to verify, not a confirmed destination. Toggle these off above if you just want the researched list.</p>
+    <div class="osmHead">
+      <span>Name</span><span>Nearest city</span><span>Type</span><span>Raw tags / note</span>
+    </div>
+    <div class="osmList" id="osmList"></div>
+  </section>
+
+  <footer>
+    <h3>How this was put together</h3>
+    <p>Opus's original suggestion &mdash; scoring OSM tags, satellite vegetation overgrowth, and parking-lot occupancy across a wide bounding box &mdash; is the right call when hunting needles in a large, poorly-documented area. For the researched tier, cross-referencing local news, historic-preservation endangered-places lists, county/city records, and existing urbex write-ups directly (run as three parallel research passes covering the Dallas side, the Fort Worth side, and the outlying day-trip ring) got more current, better-confirmed sites than a satellite scoring pass would have. To reach 100+ total without inventing detail I don't have, the OSM/Overpass tier below adds real tagged features from OpenStreetMap, flagged separately rather than blended in as if verified.</p>
+    <h3>Reading the confidence flags</h3>
+    <p>Researched entries marked "uncertain" had sources that disagreed or were dated &mdash; the history is real, but current status (demolished? redeveloped? still standing?) isn't confirmed. OSM entries carry no confidence rating at all: they're raw map tags, occasionally several nearby features collapsed into one pin, with city and distance computed automatically. Ownership, fencing, and demolition schedules shift quickly either way &mdash; re-check before relying on anything here.</p>
+    <h3>General safety</h3>
+    <ul>
+      <li>Skip mines and anything with visible structural failure; watch for rotten floors, asbestos, and bad air in old industrial and hospital buildings.</li>
+      <li>"Abandoned" almost always still has an owner &mdash; county appraisal/parcel records will say who, and asking first is the only way to do this without it being trespassing.</li>
+      <li>Go with someone, and tell a person who isn't with you where you'll be and when you're expected back.</li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATEGORIES = [
+    {id:"industrial", label:"Industrial"},
+    {id:"military", label:"Military & Institutional"},
+    {id:"hospital", label:"Hospitals & Asylums"},
+    {id:"rail", label:"Rail & Transit"},
+    {id:"ghost", label:"Ghost Towns"},
+    {id:"retail", label:"Retail & Entertainment"},
+    {id:"school", label:"Schools"}
+  ];
+
+  var CURATED = [{"id": "hensley", "name": "Hensley Field (former NAS Dallas)", "locality": "Mountain Creek Lake, Dallas / Grand Prairie line", "lat": 32.7365, "lon": -96.975, "categories": ["military", "industrial"], "interest": 10, "difficulty": 7, "confidence": "confirmed", "summary": "A 738-acre naval air station the Navy closed in September 1998 — hangars, runways, and support buildings have sat vacant ever since. Dallas adopted a 20-year, $390M master plan for the site in 2022, but redevelopment is stuck behind a city-vs-Navy lawsuit over soil and groundwater contamination.", "access": "City- and federal-tied land in active litigation, so expect perimeter fencing and periodic patrols; the Grand Prairie Armed Forces Reserve Complex next door is still active military property, which raises the stakes if you're anywhere near its line. The bigger hazard isn't a guard — PCBs and dioxins have shown up in the lake's fish, and a fish consumption ban is in effect.", "ask": "Ask: City of Dallas Hensley Field redevelopment office."}, {"id": "swiftarmour", "name": "Swift & Armour Packing Plant ruins", "locality": "East end of Exchange Ave, Fort Worth Stockyards", "lat": 32.7885, "lon": -97.345, "categories": ["industrial"], "interest": 9, "difficulty": 8, "confidence": "confirmed", "summary": "Early-1900s meatpacking plant behind the Fort Worth Stockyards. Most of the complex is already demolished — a brick staircase and a Victorian-era wall are what's left, per Historic Fort Worth's 2026 endangered-places list. The Armour side doubled as the “Sona” prison set in Fox's Prison Break.", "access": "Tall chain-link fencing and posted No Trespassing signs. A guard at the neighboring Armour building is tasked with flagging anyone snooping around to main Stockyards security — treat this as actively watched, not forgotten. It's also disappearing fast: there's meaningfully less standing every year.", "ask": "Ask: Historic Fort Worth Inc. / the Stockyards Heritage development group."}, {"id": "nike", "name": "Nike Missile Site DF-50", "locality": "FM 1807, near Alvarado (Johnson County)", "lat": 32.385, "lon": -97.19, "categories": ["military"], "interest": 8, "difficulty": 7, "confidence": "confirmed", "summary": "One of several Cold War Nike Ajax/Hercules air-defense batteries that ringed DFW from 1960 to 1968, guarding the region's aircraft plants and military bases. Local accounts describe the remains — launch infrastructure, not just a bunker — as largely intact.", "access": "Private ranchland, roughly 30 miles south of Fort Worth, with no documented public access route. This is a find-the-owner-and-ask site, not a walk-up; there's no indication of active security, but also no legitimate way in without the owner's okay.", "ask": "Ask: whoever holds the parcel per Johnson County appraisal/parcel records."}, {"id": "nazareth", "name": "Nazareth Hospital & Sanatorium", "locality": "Mineral Wells Central Historic District", "lat": 32.8075, "lon": -98.114, "categories": ["hospital"], "interest": 7, "difficulty": 6, "confidence": "confirmed", "summary": "Opened around 1931–37 and run by Catholic sisters until roughly 1970; a contributing structure in Mineral Wells' National Register historic district, about 50 miles west of Fort Worth — the same small town as the better-known Baker Hotel.", "access": "A barbed-wire fence has been photographed around it as recently as December 2025, so it's being actively kept closed off. Mineral Wells is small; a stranger poking around gets noticed quickly whether or not the fence stops you.", "ask": "Ask: Palo Pinto County property records for current ownership."}, {"id": "thurber", "name": "Thurber ghost town", "locality": "I-20 Exit 367, Mingus (Erath/Palo Pinto line)", "lat": 32.4717, "lon": -98.3964, "categories": ["ghost"], "interest": 7, "difficulty": 1, "confidence": "confirmed", "summary": "A coal-mining and brick-making company town that peaked around 8,000–10,000 people before Texas & Pacific closed the mines (1926) and brick plant (1931); largely emptied out by the late 1930s. About 75 miles west of Fort Worth.", "access": "The easiest entry on this list by far. The roughly 128-ft brick smokestack and building foundations are legally viewable from public roads and right-of-way in daylight, and the on-site W.K. Gordon Center museum adds context. Some adjacent foundations sit on private ranchland — stay off anything not clearly public.", "ask": "No permission needed for the roadside view; museum hours via the W.K. Gordon Center."}, {"id": "fwsilos", "name": "Fort Worth grain silos", "locality": "~3700 Alice St, Worth Heights, Fort Worth", "lat": 32.7065, "lon": -97.3385, "categories": ["industrial"], "interest": 6, "difficulty": 5, "confidence": "confirmed", "summary": "Concrete grain elevators built 1924–26. Fort Worth's Building Standards Commission has formally declared them substandard and hazardous, and multiple demolition permits are pending.", "access": "Less about cameras, more about real physical risk: local reporting flags the site as a haven for criminal activity on top of the structural hazard the city itself cited. Demolition could start with little notice, so the window to see it standing is closing.", "ask": "Ask: City of Fort Worth Code Compliance for current demolition status."}, {"id": "masonic", "name": "Masonic Home & School historic district", "locality": "~206-acre district, southeast Fort Worth", "lat": 32.69, "lon": -97.29, "categories": ["military"], "interest": 6, "difficulty": 5, "confidence": "uncertain", "summary": "A Masonic orphanage and school that closed in 2005 after a funding crisis tied to a $6.9M abuse settlement — a 26-building Gothic Revival campus on the National Register. If the buildings are still sitting as they were in 2005, this would be one of the more architecturally striking entries here.", "access": "Low confidence on current condition: available sources disagree on what happened after 2005 — one points to a 2010 redevelopment push, another suggests a child-services nonprofit still runs programs on part of the site. Could be occupied, redeveloped, or demolished by now.", "ask": "Ask / verify first: Tarrant Appraisal District records, or Historic Fort Worth Inc."}, {"id": "santafe", "name": "Santa Fe Freight & Railway Express buildings", "locality": "Near T&P Station, downtown Fort Worth", "lat": 32.7505, "lon": -97.3275, "categories": ["rail"], "interest": 5, "difficulty": 6, "confidence": "confirmed", "summary": "Freight and express buildings tied to Fort Worth's rail hub. The Railway Express building has sat empty since the company shut down roughly 50 years ago; the Santa Fe Freight Building was restored once, in 2002, then abandoned again by 2005.", "access": "Downtown visibility cuts both ways — more foot traffic, but more eyes, and it sits close enough to active rail operations that rail police or facility security attention is plausible. Moderate risk of being noticed; not a fortress.", "ask": "Ask: building ownership via Tarrant County records; check with Fort Worth's T&P Station office."}, {"id": "vickery", "name": "R. Vickery School", "locality": "1905 E. Vickery Blvd, Fort Worth", "lat": 32.7368, "lon": -97.3103, "categories": ["school"], "interest": 5, "difficulty": 4, "confidence": "confirmed", "summary": "Built in 1910, closed as a school in 1985, briefly a nightclub and later a photo-ID shop, then seized by the city in a 2007 tax foreclosure. On Historic Fort Worth's Most Endangered Places list, with a preservation group reportedly working toward acquiring and restoring it.", "access": "City-owned and boarded up, with no reports of active patrols — one of the more approachable entries here. That could change once a buyer or redeveloper takes over, which Historic Fort Worth suggests may already be in motion.", "ask": "Ask: Historic Fort Worth Inc., who are tracking who holds it next."}, {"id": "carrollton", "name": "Carrollton train depot", "locality": "Denton Dr & the old Cotton Belt line, Carrollton", "lat": 32.9757, "lon": -96.891, "categories": ["rail"], "interest": 3, "difficulty": 3, "confidence": "uncertain", "summary": "A 90-plus-year-old depot sitting right alongside DART's Green Line. As of 2014, a local nonprofit was restoring its interior.", "access": "Lowest-risk entry on the list if it still qualifies — but the sourcing here is over a decade old, and the building may already be fully restored and in active use rather than abandoned. Confirm current status before treating this as a target at all.", "ask": "Ask: City of Carrollton Historic Preservation, who'd know if the restoration finished."}, {"id": "oakcliffchurch", "name": "Oak Cliff United Methodist Church", "locality": "549 E. Jefferson Blvd, Dallas (Oak Cliff)", "lat": 32.7453, "lon": -96.8294, "categories": ["school"], "interest": 7, "difficulty": 4, "confidence": "confirmed", "summary": "1915 Recorded Texas Historic Landmark church; closed in 2015, became a homeless encampment and fire site, and received a formal “demolition by neglect” finding from the city in 2021.", "access": "Privately purchased in March 2023 for adaptive reuse, with rezoning already approved — likely under active construction or fencing by now. The vacant, walk-up window may already be closing.", "ask": "Ask: Dallas Landmark Commission / current owner (Proxy Properties) about status."}, {"id": "vistahospital", "name": "Vista / Sundance Psychiatric Hospital", "locality": "~2696–2700 W. Walnut St, Garland", "lat": 32.9127, "lon": -96.673, "categories": ["hospital"], "interest": 7, "difficulty": 5, "confidence": "uncertain", "summary": "Psychiatric hospital that closed around 2018, left vacant behind weeds and graffiti.", "access": "Sources disagree on what happens next — one path describes a $15M redevelopment into a mental-health clinic, another a VA reuse deal. It may already be mid-renovation rather than open to view.", "ask": "Verify first: City of Garland permitting records before treating this as vacant."}, {"id": "supercollider", "name": "Superconducting Super Collider site (“Desertron”)", "locality": "Ellis County, near Waxahachie", "lat": 32.293, "lon": -96.893, "categories": ["industrial"], "interest": 10, "difficulty": 10, "confidence": "confirmed", "summary": "Abandoned 1990s federal particle-physics project — over 14 miles of tunnel were bored before Congress cancelled it in 1993, making it one of the strangest “abandoned” sites in Texas.", "access": "The tunnels were deliberately flooded and the access shafts capped to preserve them; the surface buildings now house a private chemical manufacturer and are reportedly guarded. This is a look-don't-touch historical curiosity, not a walk-in site.", "ask": "Nothing to ask permission for — there's effectively no legal way inside."}, {"id": "southlandice", "name": "Southland Ice Company ice house", "locality": "Near Page Ave & Polk St, Dallas (Oak Cliff)", "lat": 32.7469, "lon": -96.8107, "categories": ["industrial"], "interest": 5, "difficulty": 4, "confidence": "uncertain", "summary": "1908–1915 ice house that later became a cultural/event venue; was empty and listed for sale as of 2015.", "access": "No confirmed update in roughly a decade — current ownership, use, and condition are all unverified.", "ask": "Verify first: Dallas Central Appraisal District for current owner."}, {"id": "fairpark", "name": "Fair Park mothballed exposition buildings", "locality": "South Dallas", "lat": 32.7814, "lon": -96.7598, "categories": ["military"], "interest": 7, "difficulty": 3, "confidence": "confirmed", "summary": "National Historic Landmark grounds; many 1936 Texas Centennial Art Deco buildings sit vacant or underused outside the annual State Fair, with the city only recently funding roughly $55M in deferred repairs.", "access": "The park grounds themselves are public and legally walkable; the closed buildings stay locked outside events, so this is an exterior/grounds experience rather than a break-in.", "ask": "No permission needed for the grounds; contact Fair Park First for building access."}, {"id": "sandylake", "name": "Sandy Lake Amusement Park site", "locality": "1800 Sandy Lake Rd, Carrollton", "lat": 32.9875, "lon": -96.9425, "categories": ["retail"], "interest": 6, "difficulty": 5, "confidence": "uncertain", "summary": "Amusement park that operated 1971–2018 on former dairy-farm land; closed after 48 years and sold to a landscaping company.", "access": "No public reporting on what, if anything, still stands on site — could be cleared, redeveloped, or still standing. Treat as a lead to verify, not a confirmed destination.", "ask": "Verify first: City of Carrollton permitting records."}, {"id": "ridgmar", "name": "Ridgmar Mall", "locality": "Fort Worth (west side)", "lat": 32.7429, "lon": -97.4295, "categories": ["retail"], "interest": 7, "difficulty": 6, "confidence": "confirmed", "summary": "Opened 1976; now largely vacant as anchor stores (Macy's, Neiman Marcus, Sears, JCPenney) have all left. A new owner plans a roughly 931,000-sq-ft logistics park on the site.", "access": "Active redevelopment planning is underway — expect construction fencing and security as demolition prep ramps up. The interior is reportedly still standing, but the window is closing fast.", "ask": "Ask: the mall's current ownership group about redevelopment timeline."}, {"id": "heliumplant", "name": "U.S. Helium Production Plant No. 1", "locality": "Blue Mound Rd, Fort Worth", "lat": 32.86, "lon": -97.325, "categories": ["industrial", "military"], "interest": 9, "difficulty": 6, "confidence": "confirmed", "summary": "Built in 1918 as the world's first commercial helium extraction plant, supplying military airships; closed in 1929 when production moved to Amarillo, later became an FAA regional office, and was declared surplus in 1997.", "access": "On Historic Fort Worth's 2024 endangered list and listed vacant by Tarrant Appraisal District, but there's no current reporting on fencing or security — verify locally before treating this as accessible.", "ask": "Ask: Historic Fort Worth Inc."}, {"id": "txupowerplant", "name": "TXU North Main Power Plant", "locality": "Panther Island, Fort Worth", "lat": 32.765, "lon": -97.333, "categories": ["industrial"], "interest": 8, "difficulty": 6, "confidence": "confirmed", "summary": "Decommissioned in 2004 with its smokestacks demolished in 2005. Owned by Tarrant County College, it drew roughly 50 potential buyers in a late-2025 sale listing and won historic-protection zoning in April 2026.", "access": "Actively being marketed for sale with a live process underway — likely monitored given its prominent riverside location, and status is moving fast.", "ask": "Ask: Tarrant County College / the listing broker about current sale status."}, {"id": "tpwarehouse", "name": "T&P Warehouse", "locality": "401 W. Lancaster Ave, downtown Fort Worth", "lat": 32.7495, "lon": -97.331, "categories": ["rail", "industrial"], "interest": 7, "difficulty": 6, "confidence": "confirmed", "summary": "Eight-story 1931 warehouse on the Texas & Pacific line, vacant since 1998. The city structurally inspected it in 2023 over “demolition by neglect” concerns.", "access": "Privately owned, with an owner who has resisted redevelopment pressure; downtown visibility means likely monitoring, and the city's own inspection flagged real structural risk.", "ask": "Ask: City of Fort Worth Code Compliance about current status."}, {"id": "cookhospital", "name": "W.I. Cook Memorial Hospital", "locality": "1212 W. Lancaster Ave, Fort Worth", "lat": 32.7495, "lon": -97.3395, "categories": ["hospital"], "interest": 6, "difficulty": 5, "confidence": "confirmed", "summary": "1929 hospital that became Cook Children's through the 1950s–80s, then a HealthSouth rehab facility; added to the National Register in May 2024 and recently sold for redevelopment.", "access": "Privately owned and mid-redevelopment-planning, so status is likely to change soon; near-downtown visibility adds to the odds of being noticed.", "ask": "Ask: the new owner / Historic Fort Worth Inc. about redevelopment timeline."}, {"id": "commercialstandard", "name": "Commercial Standard Building", "locality": "6421 Camp Bowie Blvd, Fort Worth", "lat": 32.7395, "lon": -97.4115, "categories": ["retail"], "interest": 5, "difficulty": 3, "confidence": "confirmed", "summary": "1956 mid-century modern office building (Mackie & Kamrath, in a Frank Lloyd Wright–influenced style); landed on Historic Fort Worth's endangered list in both 2017 and 2024.", "access": "Long-vacant standalone building with no reported fencing or security — probably the most walk-up-able entry in this batch, though it's still trespassing.", "ask": "Ask: Historic Fort Worth Inc."}, {"id": "carterjrhigh", "name": "Carter Junior High (former)", "locality": "701 Tharp St, Arlington", "lat": 32.7275, "lon": -97.1325, "categories": ["school"], "interest": 4, "difficulty": 4, "confidence": "confirmed", "summary": "Vacant junior high that was already mid-demolition when a roof fire broke out, drawing a large firefighter response.", "access": "Already mid-demolition — a shrinking target, and active demolition sites add heavy-equipment and partial-structure hazards on top of ordinary trespassing risk.", "ask": "Ask: Arlington ISD about demolition timeline."}, {"id": "fwtwindrivein", "name": "Fort Worth Twin Drive-In (remains, disputed)", "locality": "1931 Bomar Ave, Fort Worth", "lat": 32.783, "lon": -97.34, "categories": ["retail"], "interest": 3, "difficulty": 2, "confidence": "uncertain", "summary": "1953 twin-screen drive-in theater; one account says aerial imagery still shows its curved parking ramps, another says nothing remains but the land.", "access": "Low confidence on whether there's anything to actually see — sources from 2004–2011 disagree. Check current satellite imagery before making a trip.", "ask": "Verify via current aerial imagery before planning a visit."}, {"id": "meadowbrookdrivein", "name": "Meadowbrook Drive-In (remains, disputed)", "locality": "Riverside Dr, Fort Worth", "lat": 32.747, "lon": -97.295, "categories": ["retail"], "interest": 3, "difficulty": 2, "confidence": "uncertain", "summary": "Closed drive-in whose screen reportedly stood for years at the Sycamore Creek/Trinity confluence before being obscured by trees.", "access": "The best available source calls the current physical state explicitly “unknown,” and even the street address is disputed between sources — verify before treating as a destination.", "ask": "Verify via current aerial imagery before planning a visit."}, {"id": "cccruins", "name": "Fort Worth Nature Center & Refuge CCC camp ruins", "locality": "9601 Fossil Ridge Rd, Fort Worth", "lat": 32.875, "lon": -97.485, "categories": ["industrial"], "interest": 6, "difficulty": 1, "confidence": "confirmed", "summary": "Stone shelter houses, steps, and trail structures built 1934–38 by Civilian Conservation Corps Company 1816; the Canyon Ridge Trail passes the ruins overlooking Lake Worth, including a 63-step stone staircase.", "access": "Fully legal — a public city nature refuge, no permission needed beyond normal park hours. The easiest, safest entry in this whole batch.", "ask": "No permission needed; check Fort Worth Nature Center & Refuge hours."}, {"id": "grainelevatorsmain", "name": "Lone Star / Producer's Corporation Grain Elevators", "locality": "Main St (near Southside), Fort Worth", "lat": 32.728, "lon": -97.328, "categories": ["industrial"], "interest": 4, "difficulty": 5, "confidence": "uncertain", "summary": "Grain elevator and tank complex built 1930–31, bought by Producer's Grain Corp in 1945, and designated a Demolition Delay historic property in 1998.", "access": "Current standing/vacancy status is unconfirmed in available sources — treat this as a lead to verify, not a confirmed destination.", "ask": "Verify first: Historic Fort Worth Inc. / Tarrant Appraisal District."}, {"id": "garzabuilding", "name": "Garza Building", "locality": "Downtown Cleburne (N. Caddo St)", "lat": 32.348, "lon": -97.387, "categories": ["retail"], "interest": 4, "difficulty": 6, "confidence": "uncertain", "summary": "Three-story 1800s-era downtown building with vacant upper floors; recently drew city safety concern after a wall-bulge/partial-collapse scare, plus bat-colony wall damage.", "access": "Genuinely unstable — the city barricaded the street and TxDOT closed a traffic lane over it. This is a real collapse-risk structure, not just a locked door.", "ask": "Do not enter without City of Cleburne sign-off; structural risk is the city's own stated concern."}, {"id": "fortwolters", "name": "Fort Wolters (Beech Army Hospital & barracks)", "locality": "Mineral Wells, TX (Palo Pinto Co.)", "lat": 32.8097, "lon": -98.0325, "categories": ["military", "hospital"], "interest": 9, "difficulty": 5, "confidence": "confirmed", "summary": "The Army's primary-entry helicopter training base from 1956–73/75 — nearly every Vietnam-era helicopter pilot trained here. Now mostly an industrial park, but old barracks and the Beech Army Hospital, empty for roughly 20 years, still stand.", "access": "Mixed private/industrial-park land, described by visitors as a “drive-through” site. No confirmed active security, but it's working industrial property, so check before entering.", "ask": "Ask: Fort Wolters Historical Society / the industrial park's management."}, {"id": "camphowze", "name": "Camp Howze ruins", "locality": "Near Gainesville, TX (Cooke Co., FM 1202)", "lat": 33.65, "lon": -97.23, "categories": ["military"], "interest": 8, "difficulty": 3, "confidence": "confirmed", "summary": "WWII Army infantry training camp (1942–46) that also held German POWs, dismantled in 1946. Hundreds of foundation piers, a water tower, and a chimney remain scattered across pastureland.", "access": "Private ranchland mixed with grazing cattle; the best-known ruins are visible from or near public FM roads. Low security, but the main risk is trespassing on active ranch land.", "ask": "Ask: the ranch's current owner, via Cooke County appraisal records."}, {"id": "edyoungstation", "name": "Ed Young / Outlaw Station", "locality": "Hwy 67 near Glen Rose, TX (Somervell Co.)", "lat": 32.15, "lon": -97.82, "categories": ["industrial"], "interest": 6, "difficulty": 2, "confidence": "confirmed", "summary": "1929–30 petrified-wood-and-quartz filling station that doubled as a Prohibition-era moonshine stop; roofless but structurally present after 50-plus unmaintained years.", "access": "A roadside ruin with no fencing reported, so low risk — but it's on or near private land per some accounts.", "ask": "Ask: adjacent landowner before stepping off the shoulder."}, {"id": "desdemona", "name": "Desdemona ghost town", "locality": "Desdemona, TX (Eastland Co., Hwy 16)", "lat": 32.2546, "lon": -98.5478, "categories": ["ghost"], "interest": 7, "difficulty": 1, "confidence": "confirmed", "summary": "An 1918 oil strike turned a peanut hamlet into “Hogtown,” a roughly 16,000-person boomtown infamous for lawlessness, which busted hard by the early 1920s. A cemetery, the 1872 First Baptist Church, and old storefronts remain.", "access": "Public highway and cemetery access — fully lawful to view.", "ask": "No permission needed for the roadside/cemetery view."}, {"id": "ranger", "name": "Ranger (boomtown remnants)", "locality": "Ranger, TX (Eastland Co.)", "lat": 32.4682, "lon": -98.6833, "categories": ["ghost", "industrial"], "interest": 6, "difficulty": 3, "confidence": "confirmed", "summary": "A 1917–21 oil discovery swelled the town to a reported 16,000–30,000 people before the wells dried up; downtown and residential blocks are overgrown and deteriorating, though the town is still inhabited.", "access": "Not a true ghost town — a mix of public streets and private/occupied buildings, so difficulty is lower but respect occupied structures.", "ask": "No permission needed for public streets; respect occupied private property."}, {"id": "fortbelknap", "name": "Fort Belknap powder magazine", "locality": "Near Newcastle, TX (Young Co.)", "lat": 33.1475, "lon": -98.7563, "categories": ["military"], "interest": 5, "difficulty": 2, "confidence": "confirmed", "summary": "1850s–60s frontier fort abandoned after the Civil War for lack of water; the stone powder magazine is the only original structure still standing.", "access": "Historic-site grounds, generally open and lawful to visit — low security, maintained as a minor attraction.", "ask": "No permission needed; it's a maintained historic site."}, {"id": "fortrichardson", "name": "Fort Richardson commissary warehouse ruin", "locality": "Jacksboro, TX (Jack Co.)", "lat": 33.2167, "lon": -98.155, "categories": ["military"], "interest": 4, "difficulty": 2, "confidence": "confirmed", "summary": "Sandstone commissary warehouse at Fort Richardson (established 1867), separated by a rail line from the restored fort buildings and left as an unrestored ruin.", "access": "Sits within a state historic site's grounds — technically managed park property, not a clandestine spot. Low risk, but also limited “explore” value since it's park-adjacent.", "ask": "Ask at the Fort Richardson State Park visitor center."}, {"id": "beckhamhotel", "name": "Beckham Hotel", "locality": "Greenville, TX (Hunt Co.)", "lat": 33.1384, "lon": -96.1105, "categories": ["retail"], "interest": 6, "difficulty": 4, "confidence": "confirmed", "summary": "1885 hotel in the former self-proclaimed “cotton capital of the world,” explicitly listed as abandoned and for sale, spanning the block between Lee and Washington Streets.", "access": "Downtown small-town visibility — no fencing or security details found, but a stranger will be noticed.", "ask": "Ask: the listing agent (it's actively for sale)."}, {"id": "weatherforddrivein", "name": "Weatherford Drive-In (Jones Drive-In)", "locality": "1450 Mineral Wells Hwy, Weatherford", "lat": 32.773, "lon": -97.82, "categories": ["retail"], "interest": 4, "difficulty": 3, "confidence": "uncertain", "summary": "Former drive-in theater; a 2004 photo shows it vacant and used as an auto auction lot, with 2010 photos of a fire on-site.", "access": "Sourcing is 15–20 years old — current status (demolished vs. still standing) is unconfirmed. Verify before treating as a target.", "ask": "Verify via current aerial imagery / Parker County records."}, {"id": "enniscompress", "name": "Ennis Cotton Compress / Cotton Oil Co.", "locality": "~111 E. Lampasas St, Ennis", "lat": 32.3273, "lon": -96.6255, "categories": ["industrial"], "interest": 5, "difficulty": 4, "confidence": "uncertain", "summary": "1889 cotton compress, NRHP-listed in 1986; a related Cotton Oil Co. building is listed as “vacant” in a historic-district nomination.", "access": "Current occupancy/vacancy isn't confirmed by any source found — flag for verification with Ellis County appraisal records.", "ask": "Verify first: Ellis County appraisal district records."}, {"id": "perrinafb", "name": "Perrin AFB remnants (North Texas Regional Airport)", "locality": "Sherman/Denison, TX (Grayson Co.)", "lat": 33.7158, "lon": -96.6719, "categories": ["military"], "interest": 4, "difficulty": 3, "confidence": "uncertain", "summary": "Cold War-era Air Force base closed in 1971 and deeded to Grayson County in 1972; Grayson County College and a museum now occupy part of the site.", "access": "Most sources say the former Air Force buildings “remain in use” — this is not confidently an abandoned/urbex site, included only because a 2005-era account implied some derelict structures remained. Low priority; verify locally.", "ask": "Ask: Grayson County College / the on-site museum."}, {"id": "duncanvilleafs", "name": "Duncanville Air Force Station (Nike command post)", "locality": "Duncanville, TX (Dallas Co.)", "lat": 32.6518, "lon": -96.9083, "categories": ["military"], "interest": 3, "difficulty": 1, "confidence": "confirmed", "summary": "Cold War Nike missile command post, closed in 1964, with hazmat cleanup completed 1995–97. Only a monument near the community center marks the site today.", "access": "Essentially nothing physically remains to explore — low interest, included mainly for completeness.", "ask": "No permission needed; it's a public monument site."}, {"id": "terrellnike", "name": "Terrell Nike Site DF-20", "locality": "Near Terrell, TX (Kaufman Co.)", "lat": 32.7357, "lon": -96.275, "categories": ["military"], "interest": 3, "difficulty": 2, "confidence": "uncertain", "summary": "Cold War Nike Ajax/Hercules battery (1960–64) that helped defend DFW; a Texas historical marker now stands at the site.", "access": "No source confirms what missile infrastructure, if any, physically remains at the launch area — likely marker-only, similar to Duncanville. Low confidence there's anything to actually explore.", "ask": "Verify first: Kaufman County appraisal records."}];
+  var OSM = [{"name": "Great Southwest Railroad (disused segments)", "lat": 32.7593, "lon": -97.0477, "categories": ["rail"], "tags": "abandoned:railway=rail; disused:railway=rail", "note": "OSM tags 21 separate disused/abandoned-rail way segments under this historic short-line name, scattered across Arlington/Grand Prairie.", "city": "Grand Prairie", "distMi": 3.0}, {"name": "Texas & Pacific Railway (disused segments)", "lat": 32.742, "lon": -96.985, "categories": ["rail"], "tags": "abandoned:railway=rail; disused:railway=rail", "note": "5 segments tagged along the historic T&P corridor between Fort Worth and Grand Prairie.", "city": "Grand Prairie", "distMi": 0.8}, {"name": "Missouri-Kansas-Texas Railroad \"Katy\" (disused)", "lat": 32.676, "lon": -97.3386, "categories": ["rail"], "tags": "abandoned:railway=rail", "note": "3 segments of the old Katy line on Fort Worth's near-south side.", "city": "Fort Worth", "distMi": 5.5}, {"name": "Fort Worth south-side rail corridor (Duncan/Ney/FW Subdivisions)", "lat": 32.745, "lon": -97.3221, "categories": ["rail"], "tags": "abandoned:railway=rail; disused:railway=rail", "note": "Cluster of disused Duncan Subdivision, Ney Bypass, Fort Worth Subdivision and Northpark Drive rail segments, all within about half a mile of each other.", "city": "Fort Worth", "distMi": 0.9}, {"name": "Dallas, Garland & Northeastern Railroad (disused segments)", "lat": 32.8136, "lon": -96.8966, "categories": ["rail"], "tags": "disused:railway=rail; abandoned:railway=rail", "note": "14 segments of this short-line railroad tagged disused/abandoned near Irving/Garland.", "city": "Irving", "distMi": 3.0}, {"name": "Fort Worth Belt Railway (disused)", "lat": 32.7905, "lon": -97.329, "categories": ["rail"], "tags": "abandoned:railway=rail", "note": "Single disused segment of the historic belt line looping Fort Worth's industrial district.", "city": "Fort Worth", "distMi": 2.4}, {"name": "Six Flags Over Texas narrow-gauge railroad (disused)", "lat": 32.7552, "lon": -97.0716, "categories": ["rail"], "tags": "disused:railway=narrow_gauge", "note": "The park's old narrow-gauge train line, tagged disused. On active, fenced theme-park property.", "city": "Arlington", "distMi": 2.5}, {"name": "Las Colinas APT (automated people mover, disused)", "lat": 32.8662, "lon": -96.9349, "categories": ["rail"], "tags": "disused:railway=light_rail", "note": "21 segments of Irving's shuttered automated/monorail-style Area Personal Transit system -- a genuinely obscure find most people don't know existed.", "city": "Irving", "distMi": 3.7}, {"name": "Chicago, Rock Island & Pacific rail (disused)", "lat": 32.8292, "lon": -96.8857, "categories": ["rail"], "tags": "abandoned:railway=rail", "note": "Single segment near Garland/Irving.", "city": "Irving", "distMi": 3.8}, {"name": "Texas Electric Railway interurban (abandoned)", "lat": 32.3226, "lon": -96.8577, "categories": ["rail"], "tags": "abandoned:railway=rail", "note": "Remnant grade of the old Dallas-Waco interurban electric line, near Ennis.", "city": "Waxahachie", "distMi": 4.4}, {"name": "Oaklawn Church (abandoned)", "lat": 32.6957, "lon": -97.2797, "categories": ["military"], "tags": "abandoned:amenity=place_of_worship", "note": "Small abandoned church building, south Fort Worth.", "city": "Fort Worth", "distMi": 5.1}, {"name": "Wichita Ave. Church / Wichita Ave. Methodist Church (abandoned)", "lat": 32.6946, "lon": -97.2804, "categories": ["military"], "tags": "abandoned:amenity=place_of_worship", "note": "Two name tags on essentially the same spot -- likely one small church building, south Fort Worth.", "city": "Fort Worth", "distMi": 5.1}, {"name": "Preparations for Life Church (abandoned)", "lat": 32.6999, "lon": -97.2839, "categories": ["military"], "tags": "abandoned:amenity=place_of_worship; building=church", "note": "South Fort Worth.", "city": "Fort Worth", "distMi": 4.7}, {"name": "The Science Place (former Fair Park science museum)", "lat": 32.7782, "lon": -96.7631, "categories": ["military"], "tags": "abandoned=yes", "note": "Dallas's old hands-on science museum building in Fair Park, vacated when the Perot Museum opened downtown in 2012.", "city": "Dallas", "distMi": 2.0}, {"name": "JC Penney Historical Museum (disused)", "lat": 33.0802, "lon": -96.8314, "categories": ["military"], "tags": "disused=yes; disused:tourism=museum", "note": "Small museum tied to JCPenney's original Plano-area roots, tagged disused.", "city": "The Colony", "distMi": 3.2}, {"name": "Jack Miller Stolport (disused airfield)", "lat": 32.5751, "lon": -97.0872, "categories": ["rail", "industrial"], "tags": "disused:aeroway=aerodrome", "note": "Small disused STOL airfield, Mansfield area.", "city": "Mansfield", "distMi": 3.3}, {"name": "Cross Wind Acres Airport (disused airstrip)", "lat": 32.209, "lon": -97.3181, "categories": ["rail", "industrial"], "tags": "disused:aeroway=airstrip", "note": "Small disused private airstrip south of Alvarado/Cleburne.", "city": "Cleburne", "distMi": 10.4}, {"name": "Convention Center (former DART light-rail stop)", "lat": 32.7726, "lon": -96.8025, "categories": ["rail"], "tags": "disused:railway=station/stop; disused:public_transport=station/stop_position", "note": "A decommissioned downtown Dallas light-rail station/stop -- an actual closed transit station, not common to find.", "city": "Dallas", "distMi": 0.4}, {"name": "Former DART light-rail trackage near downtown", "lat": 32.789, "lon": -96.7933, "categories": ["rail"], "tags": "abandoned:railway=light_rail", "note": "Short disused/abandoned light-rail segments tagged near the Convention Center area.", "city": "Dallas", "distMi": 0.9}, {"name": "Randol Mill ruins", "lat": 32.7823, "lon": -97.1803, "categories": ["industrial"], "tags": "ruins=yes", "note": "Historic mill ruins in/near Randol Mill Park, Arlington/Hurst -- on park land, likely the easiest OSM-sourced entry to view.", "city": "Hurst", "distMi": 2.9}, {"name": "Cuff & Collar Cleaners (disused)", "lat": 33.0073, "lon": -96.7964, "categories": ["retail"], "tags": "disused=yes", "note": "Small disused dry-cleaner storefront, Plano/Richardson.", "city": "Richardson", "distMi": 5.6}, {"name": "Passport Health Dallas Travel Clinic (disused)", "lat": 32.9237, "lon": -96.7852, "categories": ["hospital"], "tags": "disused=yes", "note": "Vacant travel-medicine clinic, north Dallas/Richardson.", "city": "Richardson", "distMi": 3.6}, {"name": "Popeyes (disused fast food)", "lat": 32.9511, "lon": -96.7705, "categories": ["retail"], "tags": "abandoned:amenity=restaurant; disused:amenity=fast_food", "note": "Closed fast-food building, Richardson area.", "city": "Richardson", "distMi": 2.4}, {"name": "White Rock Skate Center (disused)", "lat": 32.8668, "lon": -96.7129, "categories": ["retail"], "tags": "building=commercial; disused=yes", "note": "Former roller rink, Garland/East Dallas.", "city": "Garland", "distMi": 5.3}, {"name": "Northlake Medical Building (disused)", "lat": 32.8647, "lon": -96.7067, "categories": ["hospital"], "tags": "building=commercial; disused=yes", "note": "Vacant medical office building, Garland.", "city": "Garland", "distMi": 5.1}, {"name": "Colonial Savings Bank (disused)", "lat": 32.3481, "lon": -97.3866, "categories": ["retail"], "tags": "building=bank; disused=yes", "note": "Closed bank branch, downtown Cleburne.", "city": "Cleburne", "distMi": 0.0}, {"name": "Fort Wolters Stage Field #2 / Sundance Stage Field (historical)", "lat": 32.8763, "lon": -98.0509, "categories": ["military"], "tags": "abandoned=yes", "note": "One of several satellite helicopter-training stagefields scattered around the main Fort Wolters post, Mineral Wells.", "city": "Mineral Wells", "distMi": 5.9}, {"name": "Phu Loi Army Stagefield (historical)", "lat": 32.7117, "lon": -98.1168, "categories": ["military", "rail"], "tags": "abandoned=yes; abandoned:aeroway=aerodrome", "note": "Vietnam-War-era-named Fort Wolters satellite stagefield, Mineral Wells area.", "city": "Mineral Wells", "distMi": 6.7}, {"name": "Chu Lai Army Stage Field (historical)", "lat": 32.9863, "lon": -98.1289, "categories": ["military"], "tags": "abandoned=yes", "note": "Another Fort Wolters satellite stagefield, Mineral Wells area.", "city": "Mineral Wells", "distMi": 12.3}, {"name": "Da Nang Army Stagefield (historical)", "lat": 32.9875, "lon": -98.0739, "categories": ["military"], "tags": "abandoned=yes", "note": "Another Fort Wolters satellite stagefield, Mineral Wells area.", "city": "Mineral Wells", "distMi": 12.6}, {"name": "The Brown Eyed Girl Boutique & More (disused)", "lat": 32.741, "lon": -96.6016, "categories": ["retail"], "tags": "abandoned:building=yes; disused:shop=variety_store", "note": "Small disused variety store, Balch Springs/Mesquite.", "city": "Balch Springs", "distMi": 1.5}, {"name": "La Corte Barrio (ruins)", "lat": 32.7582, "lon": -97.3359, "categories": ["ghost"], "tags": "building=ruins", "note": "Ruins of a former neighborhood ('barrio'), near downtown Fort Worth.", "city": "Fort Worth", "distMi": 0.4}, {"name": "Hotel Dax (disused)", "lat": 32.9451, "lon": -96.8401, "categories": ["retail"], "tags": "building=yes; disused=yes; disused:building=hotel", "note": "Vacant small hotel building, Carrollton/Farmers Branch area.", "city": "Carrollton", "distMi": 3.5}, {"name": "Unnamed OSM lead near North Richland Hills (6 tagged features)", "lat": 32.8643, "lon": -97.2102, "categories": ["industrial"], "tags": "abandoned:building=yes; abandoned=yes; building=yes; disused=yes", "note": "6 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "North Richland Hills", "distMi": 2.3}, {"name": "Unnamed OSM lead near Rockwall", "lat": 32.9294, "lon": -96.4574, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Rockwall", "distMi": 0.2}, {"name": "Unnamed OSM lead near Azle", "lat": 32.9825, "lon": -97.4912, "categories": ["industrial"], "tags": "abandoned=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Azle", "distMi": 6.8}, {"name": "Unnamed OSM lead near Benbrook (3 tagged features)", "lat": 32.691, "lon": -97.4102, "categories": ["industrial"], "tags": "disused=yes", "note": "3 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Benbrook", "distMi": 3.2}, {"name": "Unnamed OSM lead near Crowley (2 tagged features)", "lat": 32.5744, "lon": -97.4718, "categories": ["industrial"], "tags": "ruins=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Crowley", "distMi": 6.4}, {"name": "Unnamed OSM lead near Haltom City", "lat": 32.7905, "lon": -97.2385, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Haltom City", "distMi": 1.9}, {"name": "Unnamed OSM lead near Plano", "lat": 32.9981, "lon": -96.7305, "categories": ["retail"], "tags": "building=commercial; disused:amenity=bank; disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Plano", "distMi": 2.4}, {"name": "Unnamed OSM lead near Carrollton", "lat": 32.97, "lon": -96.8394, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Carrollton", "distMi": 2.9}, {"name": "Unnamed OSM lead near Carrollton", "lat": 32.923, "lon": -96.9009, "categories": ["industrial"], "tags": "abandoned:building=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Carrollton", "distMi": 3.6}, {"name": "Unnamed OSM lead near Dallas (5 tagged features)", "lat": 32.7999, "lon": -96.7868, "categories": ["retail", "industrial"], "tags": "abandoned:building=yes; abandoned=yes; building=commercial; building=house; disused=yes", "note": "5 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 1.7}, {"name": "Unnamed OSM lead near Dallas", "lat": 32.7967, "lon": -96.7624, "categories": ["retail"], "tags": "building=retail; disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 2.4}, {"name": "Unnamed OSM lead near Dallas (2 tagged features)", "lat": 32.8124, "lon": -96.7757, "categories": ["retail", "industrial"], "tags": "building=retail; building=semidetached_house; disused=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 2.8}, {"name": "Unnamed OSM lead near Mesquite (19 tagged features)", "lat": 32.8079, "lon": -96.6878, "categories": ["industrial"], "tags": "abandoned:building=apartments", "note": "19 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Mesquite", "distMi": 5.9}, {"name": "Unnamed OSM lead near Dallas", "lat": 32.8565, "lon": -96.7495, "categories": ["retail"], "tags": "abandoned:amenity=fuel; building=commercial", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 6.2}, {"name": "Unnamed OSM lead near Mesquite (4 tagged features)", "lat": 32.8111, "lon": -96.6662, "categories": ["retail"], "tags": "building=commercial; disused=yes", "note": "4 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Mesquite", "distMi": 5.0}, {"name": "Unnamed OSM lead near Garland (2 tagged features)", "lat": 32.8344, "lon": -96.6674, "categories": ["industrial"], "tags": "building=house; disused=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Garland", "distMi": 5.6}, {"name": "Unnamed OSM lead near Garland (2 tagged features)", "lat": 32.8654, "lon": -96.7105, "categories": ["retail"], "tags": "building=commercial; building=yes; disused=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Garland", "distMi": 5.3}, {"name": "Unnamed OSM lead near Garland", "lat": 32.8646, "lon": -96.7, "categories": ["industrial"], "tags": "building=yes; disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Garland", "distMi": 4.9}, {"name": "Unnamed OSM lead near Richardson", "lat": 32.9488, "lon": -96.8069, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Richardson", "distMi": 4.5}, {"name": "Unnamed OSM lead near Dallas", "lat": 32.8053, "lon": -96.8151, "categories": ["industrial"], "tags": "abandoned:amenity=bar; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 2.2}, {"name": "Unnamed OSM lead near Fort Worth", "lat": 32.7423, "lon": -97.3156, "categories": ["retail"], "tags": "abandoned=yes; building=commercial", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Fort Worth", "distMi": 1.3}, {"name": "Unnamed OSM lead near Haltom City", "lat": 32.769, "lon": -97.2855, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Haltom City", "distMi": 2.3}, {"name": "Unnamed OSM lead near Crowley", "lat": 32.6135, "lon": -97.3362, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Crowley", "distMi": 2.8}, {"name": "Unnamed OSM lead near Fort Worth", "lat": 32.7974, "lon": -97.3571, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Fort Worth", "distMi": 3.3}, {"name": "Unnamed OSM lead near Dallas", "lat": 32.8095, "lon": -96.7316, "categories": ["retail"], "tags": "abandoned:amenity=car_wash; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 4.4}, {"name": "Unnamed OSM lead near Waxahachie", "lat": 32.3826, "lon": -96.8409, "categories": ["industrial"], "tags": "abandoned:building=house; building=house", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Waxahachie", "distMi": 0.5}, {"name": "Unnamed OSM lead near Glen Rose", "lat": 32.3254, "lon": -97.7494, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Glen Rose", "distMi": 6.2}, {"name": "Unnamed OSM lead near Ferris", "lat": 32.5899, "lon": -96.684, "categories": ["retail"], "tags": "abandoned:amenity=fuel; building=roof", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Ferris", "distMi": 4.1}, {"name": "Unnamed OSM lead near Ferris", "lat": 32.5926, "lon": -96.5494, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Ferris", "distMi": 8.0}, {"name": "Unnamed OSM lead near Corsicana", "lat": 32.1048, "lon": -96.4577, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Corsicana", "distMi": 0.9}, {"name": "Unnamed OSM lead near North Richland Hills", "lat": 32.8423, "lon": -97.2032, "categories": ["industrial"], "tags": "abandoned:building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "North Richland Hills", "distMi": 1.6}, {"name": "Unnamed OSM lead near Benbrook", "lat": 32.6961, "lon": -97.4175, "categories": ["industrial"], "tags": "abandoned=yes; building=house", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Benbrook", "distMi": 3.0}, {"name": "Unnamed OSM lead near Keller (2 tagged features)", "lat": 33.0867, "lon": -97.3145, "categories": ["industrial"], "tags": "building=ruins", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Keller", "distMi": 11.6}, {"name": "Unnamed OSM lead near Denton", "lat": 33.1999, "lon": -97.0721, "categories": ["industrial"], "tags": "building=industrial; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Denton", "distMi": 3.7}, {"name": "Unnamed OSM lead near Royse City", "lat": 32.9607, "lon": -96.3776, "categories": ["industrial"], "tags": "abandoned=yes; building=garage", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 2.8}, {"name": "Unnamed OSM lead near Royse City (2 tagged features)", "lat": 32.9742, "lon": -96.3328, "categories": ["retail", "industrial"], "tags": "abandoned=yes; building=house; building=retail; disused=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 0.0}, {"name": "Unnamed OSM lead near Royse City", "lat": 32.9517, "lon": -96.3375, "categories": ["industrial"], "tags": "abandoned=yes; building=house", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 1.6}, {"name": "Unnamed OSM lead near Royse City", "lat": 32.9338, "lon": -96.3046, "categories": ["industrial"], "tags": "abandoned=yes; building=barn", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 3.2}, {"name": "Unnamed OSM lead near Royse City", "lat": 32.9241, "lon": -96.3476, "categories": ["industrial"], "tags": "building=house; disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 3.6}, {"name": "Unnamed OSM lead near Royse City", "lat": 32.9487, "lon": -96.3467, "categories": ["industrial"], "tags": "abandoned=yes; building=house", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Royse City", "distMi": 1.9}, {"name": "Unnamed OSM lead near Alvarado", "lat": 32.2915, "lon": -97.2136, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Alvarado", "distMi": 6.4}, {"name": "Unnamed OSM lead near Granbury (3 tagged features)", "lat": 32.4296, "lon": -97.8629, "categories": ["industrial"], "tags": "building=ruins", "note": "3 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Granbury", "distMi": 4.1}, {"name": "Unnamed OSM lead near Cresson", "lat": 32.5322, "lon": -97.6185, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Cresson", "distMi": 1.9}, {"name": "Unnamed OSM lead near Benbrook", "lat": 32.6238, "lon": -97.5256, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Benbrook", "distMi": 5.1}, {"name": "Unnamed OSM lead near Scurry (2 tagged features)", "lat": 32.5716, "lon": -96.4853, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Scurry", "distMi": 9.6}, {"name": "Unnamed OSM lead near Van Alstyne", "lat": 33.302, "lon": -96.2609, "categories": ["industrial"], "tags": "abandoned:building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Van Alstyne", "distMi": 19.9}, {"name": "Unnamed OSM lead near Italy", "lat": 32.24, "lon": -96.879, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Italy", "distMi": 4.0}, {"name": "Unnamed OSM lead near Corsicana", "lat": 32.1325, "lon": -96.2276, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Corsicana", "distMi": 14.4}, {"name": "Unnamed OSM lead near Plano", "lat": 33.0291, "lon": -96.7899, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Plano", "distMi": 5.3}, {"name": "Unnamed OSM lead near Mansfield", "lat": 32.6271, "lon": -97.2165, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Mansfield", "distMi": 6.2}, {"name": "Unnamed OSM lead near Rockwall", "lat": 32.8648, "lon": -96.412, "categories": ["industrial"], "tags": "abandoned=yes; building=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Rockwall", "distMi": 5.4}, {"name": "Unnamed OSM lead near Granbury", "lat": 32.3558, "lon": -97.7721, "categories": ["industrial"], "tags": "building=yes; ruins=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Granbury", "distMi": 6.1}, {"name": "Unnamed OSM lead near Mineral Wells (2 tagged features)", "lat": 32.9885, "lon": -98.0737, "categories": ["industrial"], "tags": "abandoned=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Mineral Wells", "distMi": 12.6}, {"name": "Unnamed OSM lead near Sachse", "lat": 33.0151, "lon": -96.6156, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Sachse", "distMi": 3.0}, {"name": "Unnamed OSM lead near Waxahachie", "lat": 32.3883, "lon": -96.8774, "categories": ["industrial"], "tags": "abandoned=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Waxahachie", "distMi": 1.7}, {"name": "Unnamed OSM lead near Glen Rose", "lat": 32.2637, "lon": -98.1093, "categories": ["industrial"], "tags": "abandoned=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Glen Rose", "distMi": 20.8}, {"name": "Unnamed OSM lead near Glen Rose", "lat": 32.1453, "lon": -97.978, "categories": ["industrial"], "tags": "abandoned=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Glen Rose", "distMi": 14.4}, {"name": "Unnamed OSM lead near Italy (3 tagged features)", "lat": 32.0577, "lon": -96.8981, "categories": ["retail"], "tags": "abandoned:amenity=fuel; abandoned=yes; building=retail; building=roof", "note": "3 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Italy", "distMi": 8.6}, {"name": "Unnamed OSM lead near Saginaw", "lat": 32.8997, "lon": -97.4065, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Saginaw", "distMi": 3.6}, {"name": "Unnamed OSM lead near Dallas", "lat": 32.794, "lon": -96.7486, "categories": ["retail"], "tags": "abandoned=yes; building=commercial", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Dallas", "distMi": 3.1}, {"name": "Unnamed OSM lead near Rockwall (2 tagged features)", "lat": 32.8756, "lon": -96.4373, "categories": ["industrial"], "tags": "building=shed; building=yes; disused=yes", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Rockwall", "distMi": 4.1}, {"name": "Unnamed OSM lead near Haltom City", "lat": 32.7959, "lon": -97.3094, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Haltom City", "distMi": 2.3}, {"name": "Unnamed OSM lead near McKinney", "lat": 33.1671, "lon": -96.6147, "categories": ["industrial"], "tags": "disused=yes", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "McKinney", "distMi": 2.5}, {"name": "Unnamed OSM lead near Wylie (2 tagged features)", "lat": 33.0671, "lon": -96.4957, "categories": ["industrial"], "tags": "building=ruins", "note": "2 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Wylie", "distMi": 4.4}, {"name": "Unnamed OSM lead near Rockwall (6 tagged features)", "lat": 32.8881, "lon": -96.4691, "categories": ["industrial"], "tags": "disused=yes", "note": "6 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Rockwall", "distMi": 3.0}, {"name": "Unnamed OSM lead near Gainesville", "lat": 33.4562, "lon": -97.2249, "categories": ["industrial"], "tags": "abandoned:building=detached", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Gainesville", "distMi": 12.8}, {"name": "Unnamed OSM lead near Arlington", "lat": 32.6658, "lon": -97.2196, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Arlington", "distMi": 8.1}, {"name": "Unnamed OSM lead near Fort Worth", "lat": 32.7581, "lon": -97.3344, "categories": ["industrial"], "tags": "building=ruins", "note": "1 untitled OSM feature(s) with these abandonment tags, clustered within about half a mile.", "city": "Fort Worth", "distMi": 0.3}];
+
+  var REF_CITIES = [
+    {name:"Dallas", lat:32.7767, lon:-96.7970},
+    {name:"Fort Worth", lat:32.7555, lon:-97.3308},
+    {name:"Arlington", lat:32.7357, lon:-97.1081},
+    {name:"Plano", lat:33.0198, lon:-96.6989},
+    {name:"McKinney", lat:33.1972, lon:-96.6398},
+    {name:"Denton", lat:33.2148, lon:-97.1331},
+    {name:"Mineral Wells", lat:32.8085, lon:-98.1131},
+    {name:"Weatherford", lat:32.7593, lon:-97.7972},
+    {name:"Granbury", lat:32.4421, lon:-97.7942},
+    {name:"Glen Rose", lat:32.2359, lon:-97.7556},
+    {name:"Waxahachie", lat:32.3865, lon:-96.8486},
+    {name:"Cleburne", lat:32.3476, lon:-97.3867},
+    {name:"Terrell", lat:32.7357, lon:-96.2750},
+    {name:"Greenville", lat:33.1384, lon:-96.1105},
+    {name:"Gainesville", lat:33.6257, lon:-97.1333},
+    {name:"Sherman", lat:33.6357, lon:-96.6089},
+    {name:"Corsicana", lat:32.0954, lon:-96.4689},
+    {name:"Jacksboro", lat:33.2187, lon:-98.1611},
+    {name:"Ranger", lat:32.4682, lon:-98.6833}
+  ];
+
+  // ---------- projection ----------
+  var LON_MIN=-99.0, LON_MAX=-95.9, LAT_MIN=31.9, LAT_MAX=33.9;
+  var MAP_W=1000, MAP_H=766;
+  function project(lat, lon){
+    return {
+      x: (lon-LON_MIN)/(LON_MAX-LON_MIN)*MAP_W,
+      y: (LAT_MAX-lat)/(LAT_MAX-LAT_MIN)*MAP_H
+    };
+  }
+
+  function tier(difficulty){
+    if(difficulty <= 3) return "easy";
+    if(difficulty <= 6) return "moderate";
+    return "hard";
+  }
+  function tierColorVar(t){
+    return t === "easy" ? "var(--good)" : t === "moderate" ? "var(--warn)" : "var(--bad)";
+  }
+  function tierLabel(t){
+    return t === "easy" ? "Easy" : t === "moderate" ? "Moderate" : "Hard";
+  }
+
+  // ---------- compute marker positions + declutter ----------
+  var markers = [];
+  CURATED.forEach(function(s){
+    var p = project(s.lat, s.lon);
+    markers.push({kind:"curated", id:s.id, x:p.x, y:p.y, r:7, ref:s});
+  });
+  OSM.forEach(function(s, idx){
+    var p = project(s.lat, s.lon);
+    var id = "osm-" + idx;
+    s._id = id;
+    markers.push({kind:"osm", id:id, x:p.x, y:p.y, r:2.6, ref:s});
+  });
+
+  (function declutter(){
+    var PAD = 1.6;
+    for(var iter=0; iter<50; iter++){
+      for(var i=0;i<markers.length;i++){
+        for(var j=i+1;j<markers.length;j++){
+          var a=markers[i], b=markers[j];
+          var dx=b.x-a.x, dy=b.y-a.y;
+          var dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<0.001) dist=0.001;
+          var minD=a.r+b.r+PAD;
+          if(dist<minD){
+            var push=(minD-dist)/2;
+            var ux=dx/dist, uy=dy/dist;
+            a.x-=ux*push; a.y-=uy*push;
+            b.x+=ux*push; b.y+=uy*push;
+          }
+        }
+      }
+    }
+  })();
+
+  var markerById = {};
+  markers.forEach(function(m){ markerById[m.id]=m; });
+
+  // ---------- render category chips ----------
+  var chipWrap = document.getElementById("categoryChips");
+  CATEGORIES.forEach(function(cat){
+    var span = document.createElement("span");
+    span.className = "chip";
+    var inputId = "filter-" + cat.id;
+    span.innerHTML = '<input type="checkbox" id="'+inputId+'" checked data-cat="'+cat.id+'">' +
+      '<label for="'+inputId+'">'+cat.label+'</label>';
+    chipWrap.appendChild(span);
+  });
+
+  // ---------- build map ----------
+  var svg = document.getElementById("map");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  svg.appendChild(el("rect",{x:0,y:0,width:MAP_W,height:MAP_H,fill:"var(--map-land)",rx:4}));
+
+  REF_CITIES.forEach(function(c){
+    var p = project(c.lat, c.lon);
+    var g = el("g",{class:"cityDot"});
+    g.appendChild(el("circle",{cx:p.x,cy:p.y,r:3}));
+    var t = el("text",{x:p.x+6,y:p.y+3});
+    t.textContent = c.name;
+    g.appendChild(t);
+    svg.appendChild(g);
+  });
+
+  // OSM markers first (so curated sit visually on top)
+  var osmMarkerEls = {};
+  OSM.forEach(function(s){
+    var m = markerById[s._id];
+    var g = el("g",{class:"siteDot osmDot", "data-id":s._id, tabindex:"0", role:"button", "aria-label":s.name});
+    g.appendChild(el("circle",{cx:m.x, cy:m.y, r:m.r}));
+    var title = el("title",{});
+    title.textContent = s.name + " (OSM, unverified)";
+    g.appendChild(title);
+    g.addEventListener("click", function(){ focusOsm(s._id); });
+    g.addEventListener("keydown", function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); focusOsm(s._id);} });
+    svg.appendChild(g);
+    osmMarkerEls[s._id] = g;
+  });
+
+  var curatedMarkerEls = {};
+  CURATED.forEach(function(s, i){
+    var m = markerById[s.id];
+    var t = tier(s.difficulty);
+    var g = el("g",{class:"siteDot", "data-id":s.id, tabindex:"0", role:"button", "aria-label":s.name});
+    g.appendChild(el("circle",{class:"halo", cx:m.x, cy:m.y, r:m.r, fill:tierColorVar(t)}));
+    var title = el("title",{});
+    title.textContent = s.name + " \u2014 " + tierLabel(t) + " access";
+    g.appendChild(title);
+    g.addEventListener("click", function(){ focusSite(s.id); });
+    g.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); focusSite(s.id); } });
+    svg.appendChild(g);
+    curatedMarkerEls[s.id] = g;
+  });
+
+  // ---------- build curated cards ----------
+  var cardGrid = document.getElementById("cardGrid");
+  var cardEls = {};
+
+  CURATED.forEach(function(s){
+    var t = tier(s.difficulty);
+    var card = document.createElement("div");
+    card.className = "card";
+    card.id = "card-" + s.id;
+    card.setAttribute("data-id", s.id);
+
+    var catTags = s.categories.map(function(c){
+      var found = CATEGORIES.filter(function(x){return x.id===c;})[0];
+      return '<span class="tag">'+(found?found.label:c)+'</span>';
+    }).join("");
+
+    var confidenceHtml = "";
+    if(s.confidence !== "confirmed"){
+      confidenceHtml = '<div class="confidenceFlag">&#9888; Confidence: lower than the rest of the list &mdash; sources disagreed or were dated. Verify current status before acting on this entry.</div>';
+    }
+
+    card.innerHTML =
+      '<div class="cardTop">' +
+        '<div class="cardTitle">' +
+          '<span class="rank" data-rank></span>' +
+          '<div>' +
+            '<h3 class="name">'+s.name+'</h3>' +
+            '<div class="locality">'+s.locality+' &middot; '+s.lat.toFixed(4)+', '+s.lon.toFixed(4)+' (approx.)</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="scores">' +
+          '<div class="scoreBadge"><span class="n">'+s.interest+'/10</span><span class="k">Interest</span></div>' +
+          '<span class="diffBadge diff-'+t+'">'+tierLabel(t)+' &middot; '+s.difficulty+'/10</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tags">'+catTags+'</div>' +
+      '<div class="block"><div class="blockLabel">What it is</div><div class="blockText">'+s.summary+'</div></div>' +
+      '<div class="block"><div class="blockLabel">Access &amp; surveillance</div><div class="blockText">'+s.access+'</div></div>' +
+      '<div class="ask">'+s.ask+'</div>' +
+      confidenceHtml;
+
+    cardGrid.appendChild(card);
+    cardEls[s.id] = card;
+  });
+
+  // ---------- build OSM rows ----------
+  var osmList = document.getElementById("osmList");
+  var osmRowEls = {};
+  OSM.slice().sort(function(a,b){ return a.distMi - b.distMi; }).forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "osmRow";
+    row.id = "osmrow-" + s._id;
+    row.setAttribute("data-id", s._id);
+    var catTags = s.categories.map(function(c){
+      var found = CATEGORIES.filter(function(x){return x.id===c;})[0];
+      return '<span class="tag">'+(found?found.label:c)+'</span>';
+    }).join("");
+    row.innerHTML =
+      '<div class="oName">'+s.name+'</div>' +
+      '<div class="oCity">'+s.city+' &middot; '+s.distMi+'mi</div>' +
+      '<div class="oTagChips">'+catTags+'</div>' +
+      '<div class="oNote"><div class="oTags">'+s.tags+'</div>'+s.note+'</div>';
+    osmList.appendChild(row);
+    osmRowEls[s._id] = row;
+  });
+
+  // ---------- filter + sort state ----------
+  function activeCategories(){
+    return CATEGORIES.map(function(c){return c.id;}).filter(function(id){
+      var box = document.getElementById("filter-"+id);
+      return box && box.checked;
+    });
+  }
+  function currentSortMode(){
+    var checked = document.querySelector('input[name="sortmode"]:checked');
+    return checked ? checked.value : "interest";
+  }
+  function searchTerm(){
+    return (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  }
+  function osmOn(){
+    return document.getElementById("osmToggle").checked;
+  }
+
+  function applyState(){
+    var cats = activeCategories();
+    var mode = currentSortMode();
+    var q = searchTerm();
+    var showOsm = osmOn();
+
+    var curatedVisible = CURATED.filter(function(s){
+      var catMatch = s.categories.some(function(c){ return cats.indexOf(c) !== -1; });
+      var qMatch = !q || s.name.toLowerCase().indexOf(q)!==-1 || s.locality.toLowerCase().indexOf(q)!==-1;
+      return catMatch && qMatch;
+    });
+
+    var sorted = curatedVisible.slice().sort(function(a,b){
+      if(mode === "interest"){
+        if(b.interest !== a.interest) return b.interest - a.interest;
+        return a.difficulty - b.difficulty;
+      } else {
+        if(a.difficulty !== b.difficulty) return a.difficulty - b.difficulty;
+        return b.interest - a.interest;
+      }
+    });
+
+    sorted.forEach(function(s, i){
+      var card = cardEls[s.id];
+      card.style.display = "";
+      card.querySelector("[data-rank]").textContent = "#" + (i+1);
+      cardGrid.appendChild(card);
+    });
+    CURATED.forEach(function(s){
+      if(curatedVisible.indexOf(s) === -1){ cardEls[s.id].style.display = "none"; }
+    });
+    CURATED.forEach(function(s){
+      var mk = curatedMarkerEls[s.id];
+      if(curatedVisible.indexOf(s) === -1){ mk.classList.add("dim"); } else { mk.classList.remove("dim"); }
+    });
+
+    var osmVisible = OSM.filter(function(s){
+      var catMatch = s.categories.some(function(c){ return cats.indexOf(c) !== -1; });
+      var qMatch = !q || s.name.toLowerCase().indexOf(q)!==-1 || s.city.toLowerCase().indexOf(q)!==-1;
+      return showOsm && catMatch && qMatch;
+    });
+    OSM.forEach(function(s){
+      var visible = showOsm && osmVisible.indexOf(s) !== -1;
+      osmRowEls[s._id].style.display = visible ? "" : "none";
+      var mk = osmMarkerEls[s._id];
+      if(visible){ mk.classList.remove("dim"); } else { mk.classList.add("dim"); }
+    });
+    document.getElementById("osm-section").style.display = showOsm ? "" : "none";
+
+    document.getElementById("countLine").textContent =
+      "Showing " + curatedVisible.length + " of " + CURATED.length + " researched sites" +
+      (showOsm ? ", plus " + osmVisible.length + " of " + OSM.length + " OSM leads" : " (OSM leads hidden)") + ".";
+    document.getElementById("sortExplain").textContent = mode === "interest"
+      ? "Sorted by how worthwhile the site is to explore, most interesting first (ties broken toward easier access)."
+      : "Sorted by access difficulty, easiest first (ties broken toward the more interesting site).";
+  }
+
+  function focusSite(id){
+    Object.keys(curatedMarkerEls).forEach(function(k){ curatedMarkerEls[k].classList.remove("focus"); });
+    Object.keys(cardEls).forEach(function(k){ cardEls[k].classList.remove("focus"); });
+    var m = curatedMarkerEls[id], c = cardEls[id];
+    if(m) m.classList.add("focus");
+    if(c){
+      c.classList.add("focus");
+      if(c.style.display !== "none"){ c.scrollIntoView({behavior:"smooth", block:"center"}); }
+    }
+  }
+  function focusOsm(id){
+    Object.keys(osmMarkerEls).forEach(function(k){ osmMarkerEls[k].classList.remove("focus"); });
+    Object.keys(osmRowEls).forEach(function(k){ osmRowEls[k].classList.remove("focus"); });
+    var m = osmMarkerEls[id], r = osmRowEls[id];
+    if(m) m.classList.add("focus");
+    if(r){
+      r.classList.add("focus");
+      if(r.style.display !== "none"){ r.scrollIntoView({behavior:"smooth", block:"center"}); }
+    }
+  }
+
+  CATEGORIES.forEach(function(cat){
+    document.getElementById("filter-"+cat.id).addEventListener("change", applyState);
+  });
+  document.getElementById("sort-interest").addEventListener("change", applyState);
+  document.getElementById("sort-difficulty").addEventListener("change", applyState);
+  document.getElementById("searchInput").addEventListener("input", applyState);
+  document.getElementById("osmToggle").addEventListener("change", applyState);
+
+  applyState();
+})();
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
